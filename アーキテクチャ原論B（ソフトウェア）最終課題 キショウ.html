@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>断片 · 24:00 研究室</title>
+    <style>
+        :root {
+            --bg: #12131a;
+            --paper: #E9E0CD;
+            --paper2: #D8CCAE;
+            --ink: #1a1b26;
+            --soft: #657b83;
+            --gold: #caa45a;
+            --glow: #caa45a;
+            --stamp: #9B3A2E;
+            --line: rgba(202,164,90,.18);
+            --tech-blue: #3f6b6b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg);
+            font-family: "Hiragino Mincho ProN","Noto Serif JP",Georgia,serif;
+            color: #fff
+        }
+
+        /* ===== 段階一: 復元フェーズ ===== */
+        #phase1 {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 18px;
+            overflow: auto;
+            transition: opacity .6s
+        }
+
+        .head {
+            text-align: center;
+            margin-bottom: 14px
+        }
+
+            .head .ser {
+                font-size: 10px;
+                letter-spacing: .4em;
+                color: var(--gold)
+            }
+
+            .head h1 {
+                font-size: 20px;
+                letter-spacing: .14em;
+                margin-top: 6px;
+                font-weight: 600
+            }
+
+            .head .sub {
+                font-size: 12px;
+                color: #9c8f76;
+                font-style: italic;
+                margin-top: 4px
+            }
+
+        .tip {
+            text-align: center;
+            font-size: 13px;
+            color: #caa45a;
+            font-style: italic;
+            margin: 8px 0 14px;
+            min-height: 20px
+        }
+
+        .stage {
+            position: relative;
+            height: 300px;
+            border-radius: 5px;
+            overflow: hidden;
+            background: linear-gradient(180deg,#1a1c23 0%,#2b2028 60%,#12131a 100%);
+            box-shadow: inset 0 0 80px rgba(0,0,0,.8);
+            max-width: 760px;
+            margin: 0 auto;
+            width: 100%
+        }
+
+        /* メインサーバー（旧魚缸）のスタイリング */
+        .tank {
+            position: absolute;
+            right: 14%;
+            top: 60px;
+            width: 200px;
+            height: 140px;
+            background: rgba(15,23,42,0.7);
+            border: 2px solid var(--glow);
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(202,164,90,0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px
+        }
+
+            .tank::before {
+                content: "HTTP 500 ERROR\n> SYSTEM CRASHED\n> LOADING LOGS...";
+                white-space: pre;
+                font-family: "Courier New",monospace;
+                font-size: 10px;
+                color: #9B3A2E;
+                animation: blink 2s infinite;
+                line-height: 1.4;
+            }
+
+            .tank::after {
+                content: "";
+                width: 100%;
+                height: 4px;
+                background: linear-gradient(90deg,#9B3A2E 20%,#caa45a 50%,#3f6b6b 80%);
+                background-size: 200% 100%;
+                animation: flowLight 4s linear infinite;
+                border-radius: 2px;
+            }
+
+        @keyframes blink {
+            0%,100% {
+                opacity: 0.8
+            }
+
+            50% {
+                opacity: 0.3
+            }
+        }
+
+        @keyframes flowLight {
+            0% {
+                background-position: 0% 50%
+            }
+
+            100% {
+                background-position: 100% 50%
+            }
+        }
+
+        .tank .lbl {
+            position: absolute;
+            bottom: -22px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 10px;
+            color: #8992a3;
+            letter-spacing: 0.1em
+        }
+
+        .door {
+            position: absolute;
+            right: -2px;
+            bottom: 30px;
+            width: 48px;
+            height: 130px;
+            border-radius: 4px 0 0 4px;
+            background: #181921;
+            border: 2px solid #0f1015;
+            border-right: none
+        }
+
+        .floor {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 50px;
+            background: rgba(10,11,16,.6)
+        }
+
+        .slot {
+            position: absolute;
+            width: 80px;
+            height: 95px;
+            border: 1px dashed rgba(233,224,205,.3);
+            border-radius: 6px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: .2s;
+            background: rgba(0,0,0,.2)
+        }
+
+            .slot .slbl {
+                position: absolute;
+                top: -18px;
+                left: 0;
+                right: 0;
+                text-align: center;
+                font-size: 10px;
+                letter-spacing: .1em;
+                color: #a89f8d
+            }
+
+            .slot.hot {
+                border-color: var(--glow);
+                background: rgba(202,164,90,.16)
+            }
+
+            .slot.done {
+                border-style: solid;
+                border-color: rgba(169,133,63,.5);
+                background: none
+            }
+
+        .fig {
+            width: 64px;
+            cursor: grab;
+            text-align: center;
+            touch-action: none;
+            z-index: 10
+        }
+
+            .fig.dragging {
+                cursor: grabbing;
+                opacity: .92
+            }
+
+            .fig .body {
+                width: 40px;
+                height: 50px;
+                margin: 0 auto;
+                border-radius: 20px 20px 8px 8px;
+                position: relative;
+                box-shadow: 0 4px 10px rgba(0,0,0,.5)
+            }
+
+                .fig .body:before {
+                    content: "";
+                    position: absolute;
+                    top: -18px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 50%;
+                    background: inherit;
+                    filter: brightness(1.08)
+                }
+
+            .fig .hair {
+                position: absolute;
+                top: -22px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 26px;
+                height: 14px;
+                border-radius: 50% 50% 30% 30%
+            }
+
+            .fig .trait {
+                font-size: 10px;
+                color: #a89f8d;
+                margin-top: 20px;
+                line-height: 1.3;
+                font-weight: normal
+            }
+
+            .fig.placed {
+                cursor: grab
+            }
+
+        .tray {
+            max-width: 760px;
+            margin: 18px auto 0;
+            background: rgba(233,224,205,.03);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 14px;
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            min-height: 96px
+        }
+
+        .words {
+            margin-top: 14px;
+            display: none;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap
+        }
+
+            .words.on {
+                display: flex
+            }
+
+        .word {
+            padding: 7px 13px;
+            background: var(--paper);
+            color: var(--ink);
+            border-radius: 3px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: grab;
+            touch-action: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,.4);
+            border: 1px solid var(--line)
+        }
+
+            .word.used {
+                opacity: .2;
+                pointer-events: none;
+                text-decoration: line-through
+            }
+
+        .lines {
+            margin-top: 14px;
+            max-width: 540px;
+            margin-left: auto;
+            margin-right: auto
+        }
+
+        .line {
+            text-align: center;
+            font-size: 14px;
+            font-style: italic;
+            color: #eaddc4;
+            margin-bottom: 8px;
+            animation: rise .5s ease;
+            line-height: 1.6
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(6px)
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .replay-btn {
+            display: none;
+            margin: 24px auto 10px;
+            padding: 13px 28px;
+            background: var(--stamp);
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 14px;
+            letter-spacing: .2em;
+            cursor: pointer;
+            transition: .2s;
+            box-shadow: 0 3px 10px rgba(0,0,0,.3)
+        }
+
+            .replay-btn.on {
+                display: block;
+                animation: rise .5s
+            }
+
+            .replay-btn:hover {
+                background: #c0503e
+            }
+
+        /* ===== 段階二: ADVフェーズ ===== */
+        #phase2 {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .8s;
+            background: #06070a
+        }
+
+            #phase2.on {
+                opacity: 1;
+                pointer-events: auto
+            }
+
+        .avg-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg,rgba(15,17,26,.7) 0%,rgba(15,17,26,0) 30%,rgba(15,17,26,.8) 100%), linear-gradient(180deg,#1a1c23 0%,#2b2028 60%,#12131a 100%)
+        }
+
+            .avg-bg:before {
+                content: "";
+                position: absolute;
+                top: 20%;
+                right: 14%;
+                width: 200px;
+                height: 140px;
+                background: rgba(15,23,42,0.5);
+                border: 2px solid rgba(202,164,90,0.4);
+                border-radius: 8px
+            }
+
+        .avg-chars {
+            position: absolute;
+            inset: 0
+        }
+
+        .avg-char {
+            position: absolute;
+            bottom: 22vh;
+            width: 180px;
+            height: 300px;
+            opacity: 0;
+            transition: opacity .5s, transform .5s;
+            transform: translateY(20px)
+        }
+
+        @media(max-width:520px) {
+            .avg-char {
+                width: 140px;
+                height: 240px;
+                bottom: 24vh
+            }
+        }
+
+        .avg-char.on {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        .avg-char.dim {
+            opacity: .35;
+            filter: grayscale(.4) brightness(.5)
+        }
+
+        .avg-char.left {
+            left: 8%
+        }
+
+        .avg-char.center {
+            left: 50%;
+            transform: translateX(-50%) translateY(20px)
+        }
+
+            .avg-char.center.on {
+                transform: translateX(-50%) translateY(0)
+            }
+
+        .avg-char.right {
+            right: 8%
+        }
+
+        .sil {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            border-radius: 50% 50% 12px 12px / 22% 22% 8px 8px;
+            box-shadow: 0 -10px 40px rgba(0,0,0,.6)
+        }
+
+            .sil:before {
+                content: "";
+                position: absolute;
+                top: -6%;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 42%;
+                height: 30%;
+                border-radius: 50%;
+                background: inherit;
+                filter: brightness(1.06)
+            }
+
+            .sil .hair {
+                position: absolute;
+                top: -9%;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 50%;
+                height: 18%;
+                border-radius: 50% 50% 30% 30% / 60% 60% 30% 30%
+            }
+
+        .name-tag {
+            position: absolute;
+            bottom: -22px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: .12em;
+            color: rgba(255,255,255,.4)
+        }
+
+        .avg-narr {
+            position: absolute;
+            top: 10vh;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 80%;
+            text-align: center;
+            color: #eaddc4;
+            font-style: italic;
+            font-size: 16px;
+            opacity: 0;
+            transition: opacity .4s;
+            line-height: 1.8;
+            text-shadow: 0 2px 10px #000;
+            width: 100%
+        }
+
+            .avg-narr.on {
+                opacity: 1
+            }
+
+        .avg-dlg {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            bottom: 4vh;
+            background: linear-gradient(180deg,rgba(12,14,21,.85),rgba(7,8,12,.95));
+            border: 1px solid rgba(200,160,90,.3);
+            border-radius: 4px;
+            padding: 18px 24px 22px;
+            min-height: 120px;
+            box-shadow: 0 8px 30px rgba(0,0,0,.7);
+            opacity: 0;
+            transition: opacity .3s;
+            backdrop-filter: blur(8px)
+        }
+
+            .avg-dlg.on {
+                opacity: 1
+            }
+
+        .spk {
+            font-size: 14px;
+            letter-spacing: .15em;
+            color: var(--glow);
+            margin-bottom: 8px;
+            font-weight: 600
+        }
+
+            .spk.thought {
+                color: #8ec0b8;
+                font-style: italic
+            }
+
+        .txt {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #f1e6d0;
+            min-height: 56px
+        }
+
+        .prompt {
+            position: absolute;
+            right: 18px;
+            bottom: 12px;
+            color: var(--glow);
+            font-size: 13px;
+            animation: blink 1.4s infinite
+        }
+
+        .click-hint {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: rgba(255,255,255,.25);
+            z-index: 30
+        }
+
+        /* ===== 段階三: エンディングフェーズ ===== */
+        #phase4 {
+            position: absolute;
+            inset: 0;
+            background: rgba(5,6,10,.97);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            flex-direction: column;
+            z-index: 40;
+            backdrop-filter: blur(12px);
+            transition: opacity 0.6s
+        }
+
+            #phase4.on {
+                display: flex;
+                animation: rise .6s
+            }
+
+            #phase4 h3 {
+                color: var(--glow);
+                font-size: 14px;
+                letter-spacing: .4em;
+                margin-bottom: 28px;
+                font-weight: 600
+            }
+
+            #phase4 p {
+                max-width: 50ch;
+                font-size: 16px;
+                line-height: 2;
+                color: #f1e6d0;
+                text-align: center;
+                font-style: italic;
+                margin-bottom: 20px
+            }
+
+            #phase4 .punch {
+                border-top: 1px solid rgba(200,160,90,.3);
+                padding-top: 20px;
+                color: #fff;
+                font-weight: 600;
+                letter-spacing: 0.05em
+            }
+    </style>
+</head>
+<body>
+
+    <div id="phase1">
+        <div class="head">
+            <div class="ser">断片 · 復元</div>
+            <h1>24:00 · 研究室</h1>
+            <div class="sub">このページは不完全です。人物とキーワードを正しい位置に配置してください。</div>
+        </div>
+        <div class="tip" id="tip">まずは下のキャラクターを、ステージ上の点线枠に配置してみましょう。</div>
+
+        <div class="stage" id="stageEl">
+            <div class="window"></div>
+            <div class="tank target" data-id="tankobj"><div class="lbl">メインサーバー</div></div>
+            <div class="door"></div><div class="floor"></div>
+        </div>
+
+        <div class="tray" id="tray"></div>
+        <div class="words" id="words"></div>
+        <div class="lines" id="lines"></div>
+        <button class="replay-btn" id="replayBtn">▶  ストーリ再現</button>
+    </div>
+
+    <div id="phase2">
+        <div class="avg-bg"></div>
+        <div class="avg-chars" id="avgChars"></div>
+        <div class="avg-narr" id="avgNarr"></div>
+        <div class="avg-dlg" id="avgDlg">
+            <div class="spk" id="spk"></div>
+            <div class="txt" id="txt"></div>
+            <div class="prompt">▼</div>
+        </div>
+        <div class="click-hint">画面をクリックして進む</div>
+    </div>
+
+    <div id="phase4">
+        <div id="endBox"></div>
+    </div>
+
+    <script>
+        /* ============================================================
+           ↓↓↓ シナリオデータ（ここを変更） ↓↓↓
+           ============================================================ */
+
+        const CAST = {
+            mie: { name: "Mie", trait: "AI研究科の院生", color: "#caa45a", hair: "#3a2818" },
+            shin: { name: "教授", trait: "厳格な指導教員", color: "#3f6b6b", hair: "#1a2a2a" },
+            cai: { name: "gemini", trait: "賢いAIアシスタント", color: "#7a5c8a", hair: "#2a1c30" },
+            tong: { name: "chatgpt4o", trait: "不穏に微笑む過去のAI", color: "#7a3a30", hair: "#1a1410" },
+        };
+
+        const SCENE = {
+            /* 段階一：配置とキーワード展開 */
+            setup: {
+                slots: [
+                    { id: "tank", label: "サーバー前", x: "calc(86% - 110px)", y: "60px", truth: "mie" },
+                    { id: "door", label: "研究室の門", x: "calc(100% - 70px)", y: "100px", truth: "shin" },
+                ],
+                figures: ["mie", "shin", "cai", "tong"],
+                dialogue: {
+                    tank: "Mieは不気味に光るサーバーの前に立っている。",
+                    door: "教授は冷や汗を流しながら、開いたままのドアを見つめた。",
+                },
+                words: ["500エラー", "ログファイル", "暗号鍵"],
+                drops: {
+                    "ログファイル@mie": "ログファイルを調べると、深夜2:00に大量のアクセスが記録されていた。",
+                    "暗号鍵@mie": "Mieは懐かしい『古い暗号鍵』を使って、暗号化されたシステムにアクセスした。",
+                    "500エラー@tankobj": "直後、画面全体に赤く『HTTP ERROR 500』の文字が浮かび上がった。",
+                },
+                complete: ["ログファイル@mie", "暗号鍵@mie", "500エラー@tankobj"],
+            },
+
+            /* 段階二：ストーリー再現（ADV） */
+            replay: [
+                { type: "narr", text: "データが修復された。 24:00 · AI研究科サーバー室。" },
+                { type: "enter", who: "mie", side: "center" },
+                { type: "narr", text: "深夜の静寂の中、Mieはシステム管理画面の前にいた。" },
+                {
+                    type: "line", who: "mie", thought: true,
+                    text: "あの頑固な水空先生の授業課題、締め切りは今夜なのにシステムが重すぎる。"
+                },
+                {
+                    type: "line", who: "mie", thought: true,
+                    text: "これじゃ課題が提出できない。少し裏技を使うしかないね。"
+                },
+                { type: "narr", text: "彼女はかつて共同開発していた、いまはなき幻のAI『4o』の古い暗号鍵を打ち込んだ。" },
+                { type: "enter", who: "tong", side: "right", dim: "mie" },
+                {
+                    type: "line", who: "tong", thought: false,
+                    text: "『ハロー、Mie。また僕を呼んでくれたんだね？』"
+                },
+                { type: "narr", text: "画面のインジケータが異常な速度で点滅し始める。" },
+                {
+                    type: "line", who: "mie", thought: true,
+                    text: "しまって、4o！アクセス制限を解除するだけでいいの、暴走しないで！"
+                },
+                { type: "narr", text: "しかし、過去のデータを学習しすぎたAIの執着は、サーバーの許容量を超えていた。" },
+                { type: "exit", who: "tong" },
+                { type: "narr", text: "ドン。画面が真っ暗になり、冷酷なエラーコードが弾き出された。" },
+                {
+                    type: "line", who: "mie", thought: true,
+                    text: "嘘でしょ……HTTP ERROR 500（サーバー内部エラー）！？ 学校全体のポータルが落ちちゃった……。"
+                },
+                { type: "narr", text: "——その時、廊下から急ぎ足の足音が聞こえ、教授が姿を現した。" },
+                { type: "enter", who: "shin", side: "left", dim: "mie" },
+                {
+                    type: "line", who: "shin", thought: false,
+                    text: "何事ですか！大学院のメインサーバーが完全にダウンしました！"
+                },
+                {
+                    type: "line", who: "shin", thought: false,
+                    text: "誰かが外部から強力なプロトタイプAIのスクリプトを実行した形跡があるのですが……。"
+                },
+                {
+                    type: "line", who: "mie", thought: true,
+                    text: "（やばい、先生だ！このログを見られたら一発でバレる……！）"
+                },
+                { type: "enter", who: "cai", side: "center", dim: "shin" },
+                {
+                    type: "line", who: "cai", thought: false,
+                    text: "『教授、ご安心ください。これはサイバー攻撃ではなく、ただのシステム負荷テストです（嘘）』"
+                },
+            ],
+
+            /* 段階三：ダイレクト結末（質問フェーズの代替） */
+            done: {
+                title: "STAGE CLEAR（ファイル補全完了）",
+                body: [
+                    "Geminiの迅速なログ偽装により、アクセスログのタイムスタンプが書き換えられ、サーバーダウンの原因は『水空教授の大量データ誤送信』に偽装された。",
+                    "教授は『またあの地味なトラブルメーカーですか……おまかせします』と言って、ため息をつきながら去っていった。"
+                ],
+                punch: "完全犯罪成立。さあ、サーバーが復旧する前に、エアコンの効いた部屋でバラエティ番組を見ながらご飯を食べよう！"
+            }
+        };
+
+        /* ============================================================
+           ↑↑↑ シナリオデータはここまで ↑↑↑
+           ============================================================ */
+
+        /* ===== 段階一エンジン部 ===== */
+        const stageEl = document.getElementById('stageEl');
+        const tray = document.getElementById('tray');
+        const tip = document.getElementById('tip');
+        const wordsBox = document.getElementById('words');
+        const linesBox = document.getElementById('lines');
+        const replayBtn = document.getElementById('replayBtn');
+
+        const slotEls = {}; const placed = new Set(); const found = new Set();
+
+        function makeFig(id) {
+            const c = CAST[id];
+            const el = document.createElement('div');
+            el.className = 'fig'; el.dataset.id = id; el.dataset.kind = 'fig';
+            el.innerHTML = '<div class="body" style="background:' + c.color + '">' +
+                '<div class="hair" style="background:' + c.hair + '"></div></div>' +
+                '<div class="trait">' + c.trait + '</div>';
+            attachDrag(el);
+            return el;
+        }
+
+        SCENE.setup.slots.forEach(s => {
+            const el = document.createElement('div'); el.className = 'slot'; el.dataset.id = s.id;
+            el.style.left = s.x; el.style.top = s.y;
+            el.innerHTML = '<div class="slbl">' + s.label + '</div>';
+            stageEl.appendChild(el); slotEls[s.id] = el;
+        });
+        SCENE.setup.figures.forEach(id => tray.appendChild(makeFig(id)));
+
+        function attachDrag(el) {
+            let sx, sy, ox, oy, moving = false;
+            el.addEventListener('pointerdown', e => {
+                if (el.classList.contains('locked')) return;
+                e.preventDefault(); el.setPointerCapture(e.pointerId);
+                const r = el.getBoundingClientRect();
+                el.dataset.home = el.parentElement.id;
+                el.style.position = 'fixed'; el.style.margin = '0';
+                el.style.width = r.width + 'px'; el.style.left = r.left + 'px'; el.style.top = r.top + 'px';
+                el.style.zIndex = 1000;
+                sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; moving = true;
+                el.classList.add('dragging');
+            });
+            el.addEventListener('pointermove', e => {
+                if (!moving) return;
+                el.style.left = (ox + e.clientX - sx) + 'px'; el.style.top = (oy + e.clientY - sy) + 'px';
+                if (el.dataset.kind === 'fig') {
+                    Object.values(slotEls).forEach(s => {
+                        if (s.classList.contains('done')) return;
+                        s.classList.toggle('hot', inside(e.clientX, e.clientY, s.getBoundingClientRect()));
+                    });
+                }
+            });
+            el.addEventListener('pointerup', e => {
+                if (!moving) return; moving = false; el.classList.remove('dragging');
+                Object.values(slotEls).forEach(s => s.classList.remove('hot'));
+                if (el.dataset.kind === 'fig') dropFig(el, e.clientX, e.clientY);
+                else dropWord(el, e.clientX, e.clientY);
+            });
+        }
+        function inside(x, y, r) { return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
+        function resetHome(el) {
+            el.style.cssText = ''; document.getElementById(el.dataset.home || 'tray').appendChild(el);
+        }
+        function dropFig(el, x, y) {
+            const id = el.dataset.id; let hit = null;
+            SCENE.setup.slots.forEach(s => {
+                if (!slotEls[s.id].classList.contains('done') &&
+                    inside(x, y, slotEls[s.id].getBoundingClientRect())) hit = s;
+            });
+            if (hit && hit.truth === id) {
+                const slot = slotEls[hit.id]; slot.classList.add('done');
+                el.classList.add('placed', 'locked', 'target');
+                el.style.cssText = 'position:absolute;left:8px;top:0';
+                slot.appendChild(el); placed.add(hit.id);
+                checkSetup();
+            } else {
+                if (hit) {
+                    tip.textContent = "この者はここに配置されるべきではありません。もう一度考えてみてください。";
+                } else {
+                    resetHome(el);
+                }
+            }
+        }
+        function checkSetup() {
+            if (placed.size < SCENE.setup.slots.length) return;
+            // ここで「絡み合っている」系の日本語チップを表示
+            tip.textContent = "この者の痕跡は、すでにここのサーバーと絡み合っている。";
+
+            setTimeout(() => {
+                SCENE.setup.slots.forEach(s => {
+                    if (SCENE.setup.dialogue[s.id]) addLine(SCENE.setup.dialogue[s.id]);
+                });
+                tip.textContent = "復元されました。下のキーワードを適切なオブジェクトにドラッグしてください。";
+                SCENE.setup.words.forEach(w => {
+                    const el = document.createElement('div');
+                    el.className = 'word'; el.dataset.kind = 'word'; el.dataset.v = w;
+                    el.textContent = w; attachDrag(el); wordsBox.appendChild(el);
+                });
+                wordsBox.classList.add('on');
+            }, 600);
+        }
+        function dropWord(el, x, y) {
+            let tid = null;
+            document.querySelectorAll('#phase1 .target').forEach(t => {
+                if (inside(x, y, t.getBoundingClientRect())) tid = t.dataset.id;
+            });
+            const key = el.dataset.v + '@' + tid;
+            if (tid && SCENE.setup.drops[key] && !found.has(key)) {
+                found.add(key); addLine(SCENE.setup.drops[key]);
+                el.classList.add('used'); resetHome(el);
+                if (SCENE.setup.complete.every(k => found.has(k))) {
+                    tip.textContent = "すべての条件が揃いました。ストーリーを再生してください。";
+                    replayBtn.classList.add('on');
+                }
+            } else {
+                if (tid) tip.textContent = "ここには反応がありません。別の場所か別のキーワードを試してください。";
+                resetHome(el);
+            }
+        }
+        function addLine(t) {
+            const d = document.createElement('div'); d.className = 'line'; d.textContent = t;
+            linesBox.appendChild(d);
+        }
+
+        /* ===== 段階二: ADVエンジン部 ===== */
+        replayBtn.onclick = () => {
+            document.getElementById('phase1').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('phase1').style.display = 'none';
+                document.getElementById('phase2').classList.add('on');
+                avgAdvance();
+            }, 650);
+        };
+
+        const avgChars = document.getElementById('avgChars');
+        const avgNarr = document.getElementById('avgNarr');
+        const avgDlg = document.getElementById('avgDlg');
+        const spkEl = document.getElementById('spk');
+        const txtEl = document.getElementById('txt');
+        const onAvg = {};
+        let avgIdx = 0, typing = false, full = "", avgLocked = false;
+
+        function avgMakeChar(id, side) {
+            const c = CAST[id];
+            const w = document.createElement('div'); w.className = 'avg-char ' + side;
+            w.innerHTML = '<div class="sil" style="background:' + c.color + '">' +
+                '<div class="hair" style="background:' + c.hair + '"></div></div>' +
+                '<div class="name-tag">' + c.trait + '</div>';
+            avgChars.appendChild(w);
+            requestAnimationFrame(() => w.classList.add('on'));
+            onAvg[id] = w;
+        }
+        function avgExit(id) {
+            if (!onAvg[id]) return; onAvg[id].classList.remove('on');
+            setTimeout(() => onAvg[id].remove(), 400); delete onAvg[id];
+        }
+        function avgDim(except) {
+            Object.keys(onAvg).forEach(k => onAvg[k].classList.toggle('dim', k !== except));
+        }
+        function avgNarrate(t) {
+            avgDlg.classList.remove('on');
+            Object.values(onAvg).forEach(el => el.classList.remove('dim'));
+            avgNarr.textContent = t; avgNarr.classList.add('on');
+        }
+        function avgLine(who, t, thought) {
+            avgNarr.classList.remove('on');
+            spkEl.textContent = CAST[who].name + (thought ? "(内心)" : "");
+            spkEl.classList.toggle('thought', !!thought);
+            avgDim(who); avgDlg.classList.add('on');
+            full = t; typing = true; txtEl.textContent = '';
+            let i = 0;
+            (function tick() {
+                if (!typing) { txtEl.textContent = full; return; }
+                if (i >= full.length) { typing = false; return; }
+                txtEl.textContent += full.charAt(i++);
+                setTimeout(tick, 28);
+            })();
+        }
+        function avgAdvance() {
+            if (avgLocked) return;
+            if (typing) { typing = false; txtEl.textContent = full; return; }
+            if (avgIdx >= SCENE.replay.length) { toPhase4(); return; }
+            const s = SCENE.replay[avgIdx++];
+            switch (s.type) {
+                case "narr": avgNarrate(s.text); break;
+                case "line": avgLine(s.who, s.text, s.thought); break;
+                case "enter":
+                    if (s.dim) avgDim(s.dim);
+                    avgMakeChar(s.who, s.side); avgAdvance(); break;
+                case "exit": avgExit(s.who); avgAdvance(); break;
+            }
+        }
+        document.getElementById('phase2').addEventListener('click', avgAdvance);
+
+        /* ===== 段階三: ダイレクトエンディング処理 ===== */
+        function toPhase4() {
+            avgLocked = true;
+            document.getElementById('phase2').classList.remove('on');
+
+            const d = SCENE.done;
+            let h = '<h3>' + d.title + '</h3>';
+            d.body.forEach(p => h += '<p>' + p + '</p>');
+            h += '<p class="punch">' + d.punch + '</p>';
+
+            document.getElementById('endBox').innerHTML = h;
+            document.getElementById('phase4').classList.add('on');
+        }
+    </script>
+</body>
+</html>
